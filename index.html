@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Trắc Nghiệm - Quản Trị Công Ty</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">QTCT</span>
+        <div>
+          <h1>Quản Trị Công Ty</h1>
+          <p class="subtitle">Hệ thống học &amp; thi trắc nghiệm (67 câu hỏi)</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Chế độ">
+        <button class="nav-btn active" data-tab="study">📖 Phần Học (67 câu)</button>
+        <button class="nav-btn" data-tab="exam">📝 Phần Thi (40 câu)</button>
+        <button class="nav-btn" data-tab="history">📊 Lịch Sử Thi</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- STUDY MODE -->
+    <section id="tab-study" class="tab-panel active">
+      <div class="toolbar card">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <input type="text" id="study-search" placeholder="Tìm kiếm câu hỏi hoặc đáp án..." />
+          </div>
+          <select id="study-chapter" aria-label="Lọc theo chương">
+            <option value="all">Tất cả các chương (67)</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="study-show-answers" checked />
+            <span>Hiện sẵn đáp án đúng</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="study-only-bookmarks" />
+            <span>Chỉ câu đã đánh dấu (<span id="bookmark-count">0</span>)</span>
+          </label>
+        </div>
+        <div class="study-stats" id="study-stats">Hiển thị 67 / 67 câu hỏi</div>
+      </div>
+
+      <div id="study-list" class="question-list"></div>
+    </section>
+
+    <!-- EXAM MODE -->
+    <section id="tab-exam" class="tab-panel">
+      <!-- Exam Start Screen -->
+      <div id="exam-start" class="card exam-start-card">
+        <h2>Thi Thử Quản Trị Công Ty</h2>
+        <p class="exam-desc">
+          Hệ thống sẽ chọn ngẫu nhiên <strong>40 câu hỏi</strong> từ ngân hàng 67 câu và chấm điểm tự động theo thang điểm 10.
+        </p>
+        <div class="exam-options">
+          <label class="option-row">
+            <span>Thời gian làm bài:</span>
+            <select id="exam-duration">
+              <option value="20">20 phút</option>
+              <option value="30">30 phút</option>
+              <option value="40" selected>40 phút (Tiêu chuẩn)</option>
+              <option value="60">60 phút</option>
+              <option value="0">Không giới hạn</option>
+            </select>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="exam-shuffle-options" checked />
+            <span>Xáo trộn thứ tự đáp án (A, B, C, D)</span>
+          </label>
+        </div>
+        <button id="btn-start-exam" class="btn btn-primary btn-lg">Bắt Đầu Làm Bài</button>
+      </div>
+
+      <!-- Exam Active Screen -->
+      <div id="exam-active" class="exam-layout hidden">
+        <div class="exam-main">
+          <div class="card exam-header-bar">
+            <div class="exam-progress-text">
+              Đã trả lời: <strong id="exam-answered-count">0</strong> / <strong id="exam-total-count">40</strong>
+            </div>
+            <div class="exam-timer" id="exam-timer">40:00</div>
+            <button id="btn-submit-exam" class="btn btn-success">Nộp Bài</button>
+          </div>
+          <div id="exam-questions" class="question-list"></div>
+          <div class="exam-bottom-actions">
+            <button id="btn-submit-exam-bottom" class="btn btn-success btn-lg">Nộp Bài &amp; Chấm Điểm</button>
+          </div>
+        </div>
+
+        <aside class="exam-sidebar">
+          <div class="card palette-card">
+            <h3>Danh sách câu hỏi</h3>
+            <div class="palette-legend">
+              <span><i class="dot dot-answered"></i> Đã làm</span>
+              <span><i class="dot dot-flagged"></i> Đánh dấu</span>
+              <span><i class="dot"></i> Chưa làm</span>
+            </div>
+            <div id="exam-palette" class="palette-grid"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Exam Result Screen -->
+      <div id="exam-result" class="hidden">
+        <div class="card result-summary">
+          <h2>Kết Quả Bài Thi</h2>
+          <div class="score-circle">
+            <div class="score-value" id="result-score">0.0</div>
+            <div class="score-label">Điểm (thang 10)</div>
+          </div>
+          <div class="result-metrics">
+            <div class="metric">
+              <span class="metric-val text-success" id="result-correct">0</span>
+              <span class="metric-lbl">Câu đúng</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val text-danger" id="result-wrong">0</span>
+              <span class="metric-lbl">Câu sai / Bỏ trống</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val" id="result-time">00:00</span>
+              <span class="metric-lbl">Thời gian làm</span>
+            </div>
+          </div>
+          <div class="result-actions">
+            <button id="btn-retake-exam" class="btn btn-primary">Thi Đề Mới (40 câu)</button>
+            <button id="btn-review-wrong" class="btn btn-outline">Chỉ Xem Câu Sai</button>
+            <button id="btn-review-all" class="btn btn-outline">Xem Tất Cả</button>
+          </div>
+        </div>
+        <div id="exam-review-list" class="question-list"></div>
+      </div>
+    </section>
+
+    <!-- HISTORY MODE -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="history-header">
+          <h2>Lịch Sử Các Lần Thi</h2>
+          <button id="btn-clear-history" class="btn btn-outline btn-sm">Xóa lịch sử</button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
